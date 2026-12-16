@@ -1,0 +1,29 @@
+services:
+  portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zerocoderclient-portal:local
+    container_name: zerocoderclient-portal-1
+    restart: "no"
+    # Публикуем на 127.0.0.1:8775 -> в контейнере прокси слушает 8776,
+    # а server.py остаётся на 8775. Тогда Host и Origin в браузере совпадают
+    # с тем, что проверяет server.py, и запросы не получают 403.
+    ports:
+      - "127.0.0.1:8775:8776"
+    volumes:
+      # База и локальная почта сохраняются между перезапусками контейнера.
+      - ./runtime:/app/runtime
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8775/api/health', timeout=3).status==200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

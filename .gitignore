@@ -1,0 +1,8 @@
+runtime/
+__pycache__/
+.env
+
+# Служебные файлы, не для публичного репозитория
+sha.txt
+AGENTS.md
+README.txt
